@@ -1,5 +1,67 @@
+# Pro Control Studio on an Apple Silicon Mac
+
 I've spend 15+ years in pro av. I'm also a Mac person. With Apple Silicon there are some issues using W11 in a VM. 
 I use Parallels and want to use Pro Control Studio on my mac. 
 Claude helped find where the fix would be and now I can retire the old PC to the shelf for special occasions. 
 
 Use this repo to make ProControl work in a VM on your modern Macbook
+
+## The problem
+
+Windows on an Apple Silicon Mac is the ARM version. Pro Control's USB driver has no ARM version, so:
+
+- the Pro Control Studio installer fails with error `0x80070643`
+- the remote never appears under **Device to download to**
+
+This project installs Studio without that driver and uses the USB driver already built into Windows instead. It turns off no Windows security features.
+
+## Install
+
+You need Windows 11 in a virtual machine, and the **offline** Pro Control Studio installer from Pro Control. It is not included here.
+
+1. On this page, click **Code > Download ZIP**.
+2. In Windows, extract the ZIP to a folder on the `C:` drive, such as `C:\ProControlFix`. Shared Mac folders may not work.
+3. Put the Pro Control Studio installer in the same folder.
+4. Double-click **Install.cmd** and approve the administrator prompt. If Windows warns about an unknown publisher, choose **More info > Run anyway**.
+
+If Studio is already installed, only the USB fix is added.
+
+## Use
+
+1. Plug in the remote. If asked, connect it to Windows, not the Mac.
+2. Wait about 15 seconds.
+3. Open your project in Studio and click **Download**.
+
+**Back up first:** use **Communications > Get file from device** before you overwrite a remote.
+
+**Firmware updates are untested with this fix.** Studio may offer one before a download; you can continue without it.
+
+## If something goes wrong
+
+| Problem | Try |
+| --- | --- |
+| Remote not listed | Close Studio, unplug the remote for 10 seconds, plug it in, wait 15 seconds, reopen Studio |
+| "An error occured during communications" | Unplug the remote, plug it back in and download again. We saw this once and a later attempt worked. The cause is unknown |
+| Still not working | Open an issue and attach `C:\Program Files\ProControlUsb\bind.log` |
+
+## What has been tested
+
+| | |
+| --- | --- |
+| Remote | Pro24.r, firmware 1.7 |
+| Studio | 1.8.0 |
+| Virtual machine | Parallels Desktop, Windows 11 ARM64 |
+
+The fix also covers the other USB IDs in the vendor's driver (`8000`, `8100`, `8102`), but nobody has tested those. The Pro.rfz uses a different USB chip and is not covered. VMware Fusion and UTM are untested. The script that installs Studio has not been run start to finish on a clean Windows yet; the same steps were done by hand.
+
+## How it works
+
+- `Install.ps1` unpacks the vendor's installer, checks each part against the installer's own checksums, and installs everything except the USB driver.
+- `bind.ps1` gives the remote Microsoft's built-in WinUSB driver and adds the interface ID that Studio searches for.
+- A scheduled task named **Pro Control USB driver** runs `bind.ps1` as SYSTEM when Windows finds a device with no driver. This is needed because Windows treats the remote as new on each USB port. It changes only Pro Control devices that have no driver.
+
+To remove the fix, double-click **Uninstall.cmd**. Studio stays installed.
+
+## Disclaimer
+
+Unofficial. Not affiliated with or supported by Pro Control. Use at your own risk. [MIT license](LICENSE).
