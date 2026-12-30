@@ -34,7 +34,7 @@ If Studio is already installed, only the USB fix is added.
 
 **Back up first:** use **Communications > Get file from device** before you overwrite a remote.
 
-**Firmware updates are untested with this fix.** Studio may offer one before a download; you can continue without it.
+**Firmware updates erase the program on the remote.** Afterwards the remote is listed as "Unknown" until you download your program again. We have done one update with this fix, a Pro24.r from 1.7 to 1.9, and it worked. Studio may offer an update before a download; you can continue without it.
 
 ## If something goes wrong
 
@@ -61,7 +61,7 @@ Leave USB 3.0 support turned on in Parallels. Turning it off did not help: Paral
 
 | | |
 | --- | --- |
-| Remote | Pro24.r, firmware 1.7 |
+| Remote | Pro24.r, firmware 1.7 and 1.9 (Build 87) |
 | Studio | 1.8.0 |
 | Virtual machine | Parallels Desktop, Windows 11 ARM64 |
 
