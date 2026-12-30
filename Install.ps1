@@ -8,11 +8,17 @@ $home_ = Join-Path $env:ProgramFiles 'ProControlUsb'
 $studioDir = Join-Path ${env:ProgramFiles(x86)} 'Pro Control'
 $studioExe = Join-Path $studioDir 'ProControlStudio.exe'
 $taskName = 'Pro Control USB driver'
+$addon = Join-Path $PSScriptRoot 'addon\winusb.dll'
 
 $me = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Run Install.cmd, or start PowerShell as administrator.' }
 if ((Get-CimInstance Win32_Processor | Select-Object -First 1).Architecture -ne 12) {
     throw 'This is not Windows on ARM. Use the normal Pro Control Studio installer; its own USB driver works here.' }
+
+if (-not $UnpackOnly) {
+    if (-not (Test-Path -LiteralPath $addon)) { throw 'addon\winusb.dll is missing. Extract the whole ZIP, then run this again.' }
+    if (Get-Process ProControlStudio -ErrorAction SilentlyContinue) { throw 'Close Pro Control Studio, then run this again.' }
+}
 
 function Expand-Studio($exe, $dir) {
     # The vendor's installer is a WiX bundle: cabinets appended to an exe. The first holds a manifest, the next the packages.
@@ -94,6 +100,18 @@ if (-not $FixOnly -and -not (Test-Path -LiteralPath $studioExe)) {
 Write-Host 'Installing the USB fix'
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'bind.ps1') $home_ -Force
 Unblock-File -LiteralPath "$home_\bind.ps1"
+
+# The download fix: a small winusb.dll beside Studio. See addon\winusb.c.
+# The copy in $home_ records which file is ours, so nobody else's file is replaced or removed.
+$target = Join-Path $studioDir 'winusb.dll'; $record = Join-Path $home_ 'winusb.dll'
+$ours = @($addon, $record | Where-Object { Test-Path -LiteralPath $_ } | ForEach-Object { (Get-FileHash -LiteralPath $_).Hash })
+if (-not (Test-Path -LiteralPath $studioDir)) {
+    Write-Warning 'Pro Control Studio is not installed, so the download fix was skipped. Run this again after installing Studio.'
+} elseif ((Test-Path -LiteralPath $target) -and (Get-FileHash -LiteralPath $target).Hash -notin $ours) {
+    Write-Warning "$target is not from this project, so it was left alone and the download fix was skipped."
+} else {
+    foreach ($f in $target, $record) { Copy-Item -LiteralPath $addon $f -Force; Unblock-File -LiteralPath $f }
+}
 
 # Windows logs event 400 with no driver name when it sets up a device it has no driver for.
 $query = '<QueryList><Query Id="0" Path="Microsoft-Windows-Kernel-PnP/Configuration"><Select Path="Microsoft-Windows-Kernel-PnP/Configuration">*[System[EventID=400]] and *[EventData[Data[@Name="DriverName"]="null"]]</Select></Query></QueryList>'

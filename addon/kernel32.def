@@ -1,0 +1,7 @@
+LIBRARY KERNEL32.dll
+EXPORTS
+  LoadLibraryW@4
+  GetProcAddress@8
+  GetSystemDirectoryW@8
+  SetLastError@4
+  DisableThreadLibraryCalls@4
