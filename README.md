@@ -41,17 +41,19 @@ If Studio is already installed, only the USB fix is added.
 | Problem | Try |
 | --- | --- |
 | Remote not listed | First check that the Mac sees it: **Apple menu > About This Mac > More Info > System Report > USB** should show the remote by name, such as Pro24.r. If not, try another USB port, cable or adapter |
-| Mac sees it, Studio does not | Close Studio, unplug the remote for 10 seconds, plug it in, wait 15 seconds, reopen Studio |
-| "An error occured during communications" | Click **OK**, then **Download** again. See the known issue below |
+| Mac sees it, Studio does not | In the Download window, click your program in the top list. If the remote still does not appear, close the Download window and open it again. If that fails, close Studio, unplug the remote for 10 seconds, plug it in, wait 15 seconds, reopen Studio |
+| "An error occured during communications" | Click **OK** on each message, **leave the Download window open**, and click **Download to Selected Device** again. See the known issue below |
 | Parallels says "Unable to connect" | Click **OK**, check the cable, then choose the remote from the USB icon at the top of the virtual machine window |
 | Parallels says the remote is connected, but Windows does not have it | Unplug the remote for 10 seconds, plug it in, then choose it under **Devices > USB** in the Mac menu bar |
 | Still not working | Open an issue and attach `C:\Program Files\ProControlUsb\bind.log` |
 
 ## Known issue: every other download fails
 
-The first download after connecting usually stops after about 10 seconds with "An error occured during communications", often followed by "There was an error downloading to the device". Close both messages and click **Download** again; in our tests the second try got through.
+The first download after connecting usually stops after about 10 seconds with "An error occured during communications", often followed by "There was an error downloading to the device". Click **OK** on both messages, **leave the Download window open**, and click **Download to Selected Device** again. In our tests the second click got through.
 
-In our tests the failure came during the version check, before any program data was sent. One packet of the remote's reply goes missing, and it happens on every other attempt. We have seen this on Parallels and do not have a fix.
+**Do not close the Download window between tries.** Every other exchange with the remote fails. Opening the window uses up the good one, so if you close and reopen it, your next click fails again, every time.
+
+In our tests the failure came during the version check, before any program data was sent. One packet of the remote's reply goes missing. We have seen this on Parallels and do not have a fix.
 
 Leave USB 3.0 support turned on in Parallels. Turning it off did not help: Parallels then refused to connect the remote at all.
 
